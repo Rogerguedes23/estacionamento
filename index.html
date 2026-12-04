@@ -38,7 +38,7 @@
         display: block !important;
         font-weight: 900 !important;
         color: #000000 !important;
-        -webkit-text-stroke: 0.4px #000;   /* engrossa o traço na térmica */
+        -webkit-text-stroke: 0.4px #000;
         text-shadow: 0 0 0 #000;
       }
       #printableArea {
@@ -259,6 +259,7 @@
                   <th class="px-4 py-3">Entrada</th>
                   <th class="px-4 py-3">Saída</th>
                   <th class="px-4 py-3">Permanência</th>
+                  <th class="px-4 py-3 text-right">Ações</th>
                 </tr>
               </thead>
               <tbody id="historyTableBody" class="divide-y divide-teruya-border text-gray-300">
@@ -308,7 +309,7 @@
 
   <!-- Application Logic + Supabase Integration + SQL Server Local API -->
   <script>
-    const ACCESS_PIN = 'Casa@0813'; 
+    const ACCESS_PIN = 'Casa@0813';
 
     const SUPABASE_URL = 'https://incjjuymlcisoacmklcy.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_DhrPY16l25xQhbCO1Rc05g_1OTYouE4';
@@ -325,30 +326,41 @@
     let vehicles = [];
     let history = [];
     let knownPlates = new Map();
+    let isFetching = false;
+    let realtimeDebounceTimer = null;
 
-    async function fetchSqlApi(path, options = {}) {
-      for (const base of SQL_API_BASES) {
-        try {
-          const resp = await fetch(`${base}${path}`, {
-            ...options,
-            headers: {
-              'Content-Type': 'application/json',
-              ...(options.headers || {})
-            }
-          });
-          const data = await resp.json().catch(() => ({}));
-          if (resp.ok && data.ok !== false) {
-            return { ok: true, base, data };
-          }
-        } catch (_) {
-          // Tenta o próximo endereço disponível
-        }
-      }
-      return { ok: false };
+    function fetchWithTimeout(url, options = {}, timeoutMs = 1500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal })
+        .finally(() => clearTimeout(timer));
     }
 
-    async function syncEntryToSqlServer(vehicle) {
-      return fetchSqlApi('/api/patio', {
+    async function fetchSqlApi(path, options = {}) {
+      const attempts = SQL_API_BASES.map(async (base) => {
+        const resp = await fetchWithTimeout(`${base}${path}`, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          }
+        }, 1500);
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok !== false) {
+          return { ok: true, base, data };
+        }
+        throw new Error('HTTP error');
+      });
+
+      try {
+        return await Promise.any(attempts);
+      } catch (_) {
+        return { ok: false };
+      }
+    }
+
+    function syncEntryToSqlServerBackground(vehicle) {
+      fetchSqlApi('/api/patio', {
         method: 'POST',
         body: JSON.stringify({
           id: vehicle.id,
@@ -359,45 +371,68 @@
           entryTime: vehicle.entryTime,
           exitTime: null
         })
+      }).then((res) => {
+        if (!res.ok) {
+          console.warn('Entrada salva no Supabase, mas não sincronizou com o SQL Server local.');
+        }
       });
     }
 
-    async function syncExitToSqlServer(vehicle, exitTimeStr) {
-      return fetchSqlApi(`/api/patio/${encodeURIComponent(vehicle.id)}/exit`, {
+    function syncExitToSqlServerBackground(vehicle, exitTimeStr) {
+      fetchSqlApi(`/api/patio/${encodeURIComponent(vehicle.id)}/exit`, {
         method: 'PATCH',
         body: JSON.stringify({
           plate: vehicle.plate,
           exitTime: exitTimeStr
         })
+      }).then((res) => {
+        if (!res.ok) {
+          console.warn('Saída atualizada no Supabase, mas não sincronizou com o SQL Server local.');
+        }
       });
     }
 
-    function updatePlateSuggestions(allVehicles) {
-      // allVehicles vem ordenado do mais recente para o mais antigo,
-      // então a primeira ocorrência de cada placa é o cadastro mais recente
+    function syncDeleteToSqlServerBackground(id) {
+      fetchSqlApi(`/api/patio/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      }).then((res) => {
+        if (!res.ok) {
+          console.warn('Exclusão feita no Supabase, mas não sincronizou com o SQL Server local.');
+        }
+      });
+    }
+
+    function rebuildKnownPlates(allVehicles) {
       knownPlates = new Map();
       allVehicles.forEach(v => {
         if (v.plate && !knownPlates.has(v.plate)) knownPlates.set(v.plate, v);
       });
+      refreshPlateDatalist();
+    }
 
+    function refreshPlateDatalist() {
       const datalist = document.getElementById('plateList');
-      datalist.innerHTML = '';
+      const activePlatesSet = new Set(vehicles.map(a => a.plate));
+      const frag = document.createDocumentFragment();
 
       knownPlates.forEach((v, plate) => {
-        // não sugere quem já está no pátio
-        if (vehicles.some(a => a.plate === plate)) return;
+        if (activePlatesSet.has(plate)) return;
         const opt = document.createElement('option');
         opt.value = plate;
         opt.label = `${v.brand !== '-' ? v.brand : ''} ${v.model !== '-' ? v.model : ''}`.trim();
-        datalist.appendChild(opt);
+        frag.appendChild(opt);
       });
+
+      datalist.replaceChildren(frag);
     }
 
     document.getElementById('plateInput').addEventListener('input', function () {
       const known = knownPlates.get(this.value.trim().toUpperCase());
       if (!known) return;
 
-      selectType(known.type);
+      if (currentType !== known.type) {
+        selectType(known.type);
+      }
       const brandEl = document.getElementById('brandInput');
       const modelEl = document.getElementById('modelInput');
       if (!brandEl.value && known.brand !== '-') brandEl.value = known.brand;
@@ -442,6 +477,13 @@
       checkAuth();
     }
 
+    function scheduleRealtimeRefresh() {
+      if (realtimeDebounceTimer) clearTimeout(realtimeDebounceTimer);
+      realtimeDebounceTimer = setTimeout(() => {
+        fetchAllData();
+      }, 400);
+    }
+
     async function init() {
       checkAuth();
       setCurrentTime();
@@ -449,8 +491,13 @@
       const today = getLocalISOString().slice(0, 10);
       document.getElementById('filterDate').value = today;
 
-      setInterval(updateClock, 1000);
-      setInterval(renderActiveDurations, 30000);
+      setInterval(() => {
+        if (!document.hidden) updateClock();
+      }, 1000);
+
+      setInterval(() => {
+        if (!document.hidden) renderActiveDurations();
+      }, 30000);
 
       await fetchAllData();
 
@@ -459,9 +506,8 @@
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'veiculos' },
-          (payload) => {
-            console.log('Alteração recebida no banco em tempo real:', payload);
-            fetchAllData();
+          () => {
+            scheduleRealtimeRefresh();
           }
         )
         .subscribe();
@@ -488,6 +534,8 @@
     }
 
     async function fetchAllData() {
+      if (isFetching) return;
+      isFetching = true;
       try {
         const { data, error } = await _supabase
           .from('veiculos')
@@ -514,12 +562,13 @@
           vehicles = mapped.filter(v => !v.exitTime);
           history = mapped.filter(v => v.exitTime);
 
-          updatePlateSuggestions(mapped);
-
+          rebuildKnownPlates(mapped);
           render();
         }
       } catch (err) {
         console.error('Falha na comunicação com o Supabase:', err);
+      } finally {
+        isFetching = false;
       }
     }
 
@@ -669,20 +718,23 @@
         plate: plate,
         brand: brand || '-',
         model: model || '-',
-        entryTime: entryTime
+        entryTime: entryTime,
+        exitTime: null,
+        duration: null
       };
 
-      const sqlSync = await syncEntryToSqlServer(createdVehicle);
-      if (!sqlSync.ok) {
-        console.warn('Entrada salva no Supabase, mas não sincronizou com o SQL Server local.');
-      }
+      syncEntryToSqlServerBackground(createdVehicle);
+
+      vehicles = [createdVehicle, ...vehicles];
+      knownPlates.set(plate, createdVehicle);
+      refreshPlateDatalist();
 
       document.getElementById('plateInput').value = '';
       document.getElementById('brandInput').value = '';
       document.getElementById('modelInput').value = '';
       setCurrentTime();
 
-      await fetchAllData();
+      render();
       openTicketModal(createdVehicle);
     });
 
@@ -703,12 +755,46 @@
         return;
       }
 
-      const sqlSync = await syncExitToSqlServer(vehicle, exitTimeStr);
-      if (!sqlSync.ok) {
-        console.warn('Saída atualizada no Supabase, mas não sincronizou com o SQL Server local.');
+      syncExitToSqlServerBackground(vehicle, exitTimeStr);
+
+      vehicles = vehicles.filter(v => v.id !== id);
+      history = [{
+        ...vehicle,
+        exitTime: exitTimeStr,
+        duration: calculateDurationFormatted(vehicle.entryTime, exitTimeStr)
+      }, ...history];
+
+      refreshPlateDatalist();
+      render();
+    }
+
+    // FUNÇÃO DE EXCLUIR REGISTRO DEFINITIVAMENTE DO BANCO
+    async function deleteVehicle(id) {
+      const targetVehicle = vehicles.find(v => v.id === id) || history.find(h => h.id === id);
+      const plateText = targetVehicle ? `(${targetVehicle.plate})` : '';
+
+      if (!confirm(`Tem certeza de que deseja apagar o registro deste veículo ${plateText}? esta ação é permanente.`)) {
+        return;
       }
 
-      await fetchAllData();
+      const { error } = await _supabase
+        .from('veiculos')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        alert('Erro ao remover no Supabase: ' + error.message);
+        console.error(error);
+        return;
+      }
+
+      syncDeleteToSqlServerBackground(id);
+
+      vehicles = vehicles.filter(v => v.id !== id);
+      history = history.filter(h => h.id !== id);
+
+      refreshPlateDatalist();
+      render();
     }
 
     function calculateDurationFormatted(startStr, endStr) {
@@ -778,7 +864,6 @@
 
       const activeGrid = document.getElementById('activeGrid');
       const emptyActiveState = document.getElementById('emptyActiveState');
-      activeGrid.innerHTML = '';
 
       const filteredActive = vehicles.filter(v => 
         v.plate.toLowerCase().includes(search) || 
@@ -787,9 +872,11 @@
       );
 
       if (filteredActive.length === 0) {
+        activeGrid.replaceChildren();
         emptyActiveState.classList.remove('hidden');
       } else {
         emptyActiveState.classList.add('hidden');
+        const gridFrag = document.createDocumentFragment();
 
         filteredActive.forEach(v => {
           const entryDate = parseLocalDate(v.entryTime);
@@ -824,17 +911,21 @@
                 <button onclick="registerExit('${v.id}')" class="px-3 py-1.5 bg-teruya-red/10 hover:bg-teruya-red text-teruya-red hover:text-white font-semibold rounded-lg border border-teruya-red/30 transition-all">
                   Registar Saída
                 </button>
+                <button onclick="deleteVehicle('${v.id}')" title="Apagar Registro" class="px-2.5 py-1.5 bg-gray-800/60 hover:bg-red-900/40 text-gray-400 hover:text-red-400 rounded-lg border border-teruya-border transition-all">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
               </div>
             </div>
           `;
-          activeGrid.appendChild(card);
+          gridFrag.appendChild(card);
         });
+
+        activeGrid.replaceChildren(gridFrag);
       }
 
       const selectedDate = document.getElementById('filterDate').value;
       const historyBody = document.getElementById('historyTableBody');
       const emptyHistoryState = document.getElementById('emptyHistoryState');
-      historyBody.innerHTML = '';
 
       const filteredHistory = history.filter(h => {
         const matchesDate = h.exitTime && h.exitTime.startsWith(selectedDate);
@@ -845,9 +936,12 @@
       });
 
       if (filteredHistory.length === 0) {
+        historyBody.replaceChildren();
         emptyHistoryState.classList.remove('hidden');
       } else {
         emptyHistoryState.classList.add('hidden');
+        const bodyFrag = document.createDocumentFragment();
+
         filteredHistory.forEach(h => {
           const entryDate = formatDateDisplay(h.entryTime);
           const exitDate = formatDateDisplay(h.exitTime);
@@ -861,9 +955,16 @@
             <td class="px-4 py-3 text-gray-400">${entryDate}</td>
             <td class="px-4 py-3 text-gray-400">${exitDate}</td>
             <td class="px-4 py-3 font-semibold text-teruya-orange">${h.duration}</td>
+            <td class="px-4 py-3 text-right">
+              <button onclick="deleteVehicle('${h.id}')" title="Apagar do Histórico" class="text-gray-500 hover:text-red-400 transition-colors p-1">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
           `;
-          historyBody.appendChild(row);
+          bodyFrag.appendChild(row);
         });
+
+        historyBody.replaceChildren(bodyFrag);
       }
     }
 
