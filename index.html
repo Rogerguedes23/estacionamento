@@ -67,7 +67,6 @@
   <div id="loginOverlay" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
     <div class="bg-teruya-card border border-teruya-border rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5 text-center">
       <div class="flex flex-col items-center gap-2">
-        <!-- Logotipo Real Casa Teruya -->
         <img src="logo-teruya.png" alt="Casa Teruya" class="w-16 h-16 object-contain rounded-xl shadow-md mb-1 bg-white p-1">
         <h2 class="text-xl font-bold tracking-wider text-white">CASA TERUYA</h2>
         <p class="text-xs text-gray-400">Insira o PIN de acesso para entrar no sistema</p>
@@ -89,14 +88,13 @@
   <header class="bg-teruya-card border-b border-teruya-border py-4 px-6 shadow-md no-print">
     <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center gap-3">
-        <!-- Logotipo Real Casa Teruya -->
         <img src="logo-teruya.png" alt="Casa Teruya" class="w-10 h-10 object-contain rounded-lg shadow bg-white p-0.5">
         <div>
           <h1 class="text-xl font-bold tracking-wider text-white">CASA TERUYA</h1>
           <p class="text-xs text-gray-400 font-medium">Controlo de Acesso ao Estacionamento Gratuito</p>
         </div>
       </div>
-      
+
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-2 bg-teruya-dark px-3 py-1.5 rounded-lg border border-teruya-border">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -111,10 +109,10 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
-    
+
     <!-- Left Column: Form & Summary -->
     <div class="lg:col-span-4 space-y-6">
-      
+
       <!-- Quick Stats -->
       <div class="grid grid-cols-2 gap-4">
         <div class="bg-teruya-card p-4 rounded-xl border border-teruya-border shadow-sm">
@@ -141,7 +139,6 @@
         </h2>
 
         <form id="entryForm" class="space-y-4">
-          <!-- Vehicle Type Selector -->
           <div>
             <label class="block text-xs font-medium text-gray-400 mb-1.5">Tipo de Veículo</label>
             <div class="grid grid-cols-2 gap-3">
@@ -154,7 +151,6 @@
             </div>
           </div>
 
-          <!-- License Plate with Camera OCR Button -->
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="block text-xs font-medium text-gray-400">Placa do Veículo *</label>
@@ -172,7 +168,6 @@
             </div>
           </div>
 
-          <!-- Brand & Model -->
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-gray-400 mb-1">Marca</label>
@@ -184,7 +179,6 @@
             </div>
           </div>
 
-          <!-- Entry Time -->
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="block text-xs font-medium text-gray-400">Horário de Entrada</label>
@@ -193,7 +187,6 @@
             <input type="datetime-local" id="entryTimeInput" required class="w-full bg-teruya-dark border border-teruya-border rounded-lg px-3.5 py-2 text-white focus:outline-none focus:border-teruya-orange text-sm">
           </div>
 
-          <!-- Submit Button -->
           <button type="submit" id="btnSubmitForm" class="w-full bg-gradient-to-r from-teruya-red to-teruya-orange text-white font-bold py-2.5 px-4 rounded-lg shadow-lg hover:opacity-95 transition-all flex items-center justify-center gap-2 mt-2 text-sm">
             <i class="fa-solid fa-print"></i>
             Confirmar & Imprimir Ticket
@@ -205,8 +198,7 @@
 
     <!-- Right Column: Active Vehicles & History -->
     <div class="lg:col-span-8 space-y-6">
-      
-      <!-- Tabs & Controls Header -->
+
       <div class="bg-teruya-card p-4 rounded-xl border border-teruya-border flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div class="flex items-center gap-2">
           <button id="tabActive" onclick="switchTab('active')" class="px-4 py-2 rounded-lg text-sm font-bold transition-all bg-teruya-orange/10 text-teruya-orange border border-teruya-orange/30">
@@ -217,7 +209,6 @@
           </button>
         </div>
 
-        <!-- Search Bar -->
         <div class="relative flex-1 max-w-xs">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
           <input type="text" id="searchInput" oninput="render()" placeholder="Buscar por placa, modelo..." class="w-full bg-teruya-dark border border-teruya-border rounded-lg pl-8 pr-3.5 py-1.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-teruya-orange">
@@ -226,9 +217,7 @@
 
       <!-- Active Vehicles View -->
       <div id="viewActive">
-        <div id="activeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Vehicles rendered dynamically -->
-        </div>
+        <div id="activeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         <div id="emptyActiveState" class="hidden bg-teruya-card border border-teruya-border rounded-xl p-12 text-center">
           <i class="fa-solid fa-parking text-4xl text-gray-600 mb-3"></i>
           <p class="text-gray-400 font-medium">Nenhum veículo estacionado no momento.</p>
@@ -237,11 +226,15 @@
 
       <!-- History & Daily Report View -->
       <div id="viewHistory" class="hidden space-y-4">
-        <!-- Date Selector & Export Actions -->
         <div class="bg-teruya-card p-4 rounded-xl border border-teruya-border flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <label class="text-xs font-medium text-gray-400"><i class="fa-regular fa-calendar-days text-teruya-orange mr-1"></i> Filtrar Dia:</label>
             <input type="date" id="filterDate" onchange="render()" class="bg-teruya-dark border border-teruya-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-teruya-orange">
+            <select id="filterMode" onchange="render()" class="bg-teruya-dark border border-teruya-border rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-teruya-orange">
+              <option value="all">Entradas e Saídas do Dia</option>
+              <option value="entry">Apenas por Entrada</option>
+              <option value="exit">Apenas por Saída</option>
+            </select>
           </div>
           <button onclick="exportCSV()" class="bg-teruya-dark hover:bg-gray-800 text-gray-300 border border-teruya-border px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2">
             <i class="fa-solid fa-file-excel text-emerald-500"></i> Exportar Relatório do Dia (CSV)
@@ -262,13 +255,11 @@
                   <th class="px-4 py-3 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody id="historyTableBody" class="divide-y divide-teruya-border text-gray-300">
-                <!-- History rendered dynamically -->
-              </tbody>
+              <tbody id="historyTableBody" class="divide-y divide-teruya-border text-gray-300"></tbody>
             </table>
           </div>
           <div id="emptyHistoryState" class="hidden p-8 text-center text-gray-500">
-            Nenhum registo de saída para a data selecionada.
+            Nenhum registo encontrado para a data selecionada.
           </div>
         </div>
       </div>
@@ -288,10 +279,7 @@
         </button>
       </div>
 
-      <!-- Preview do Ticket no Modal -->
-      <div id="ticketPreview" class="bg-white text-black p-5 rounded-lg shadow-inner font-mono text-xs space-y-3">
-        <!-- Replaced via JS -->
-      </div>
+      <div id="ticketPreview" class="bg-white text-black p-5 rounded-lg shadow-inner font-mono text-xs space-y-3"></div>
 
       <div class="flex gap-3 pt-2">
         <button onclick="triggerPrint()" class="flex-1 bg-teruya-orange hover:bg-orange-600 text-white font-bold py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-2">
@@ -307,7 +295,6 @@
   <!-- Área de Impressão Térmica Dedicada -->
   <div id="printableArea" style="display: none;"></div>
 
-  <!-- Application Logic + Supabase Integration + SQL Server Local API -->
   <script>
     const ACCESS_PIN = 'Casa@0813';
 
@@ -315,21 +302,62 @@
     const SUPABASE_KEY = 'sb_publishable_DhrPY16l25xQhbCO1Rc05g_1OTYouE4';
     const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Endpoints locais da API Node.js conectada ao SQL Server 2025 Express
     const SQL_API_BASES = [
       'http://192.168.2.193:3000',
       'http://127.0.0.1:3000'
     ];
+    const SQL_QUEUE_KEY = 'teruya_sql_retry_queue_v1';
 
     let currentType = 'Carro';
     let currentTab = 'active';
     let vehicles = [];
     let history = [];
+    let allRecords = [];
     let knownPlates = new Map();
     let isFetching = false;
+    let isFlushingQueue = false;
     let realtimeDebounceTimer = null;
 
-    function fetchWithTimeout(url, options = {}, timeoutMs = 1500) {
+    function getLocalISOString(dateObj = new Date()) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      const hours = String(dateObj.getHours()).padStart(2, '0');
+      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    // Aceita tanto 'YYYY-MM-DDTHH:mm' quanto 'DD/MM/YYYY HH:mm:ss' ou ISO
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return null;
+      const str = String(dateStr).trim();
+
+      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (brMatch) {
+        const [, day, month, year, hours = '0', minutes = '0', seconds = '0'] = brMatch;
+        return new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
+      }
+
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+      if (isoMatch) {
+        const [, year, month, day, hours, minutes, seconds = '0'] = isoMatch;
+        return new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
+      }
+
+      const parsed = new Date(str);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function toDateKey(dateStr) {
+      const d = parseLocalDate(dateStr);
+      if (!d) return '';
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       return fetch(url, { ...options, signal: controller.signal })
@@ -344,7 +372,7 @@
             'Content-Type': 'application/json',
             ...(options.headers || {})
           }
-        }, 1500);
+        }, 3000);
         const data = await resp.json().catch(() => ({}));
         if (resp.ok && data.ok !== false) {
           return { ok: true, base, data };
@@ -359,10 +387,73 @@
       }
     }
 
+    function loadSqlQueue() {
+      try {
+        const raw = localStorage.getItem(SQL_QUEUE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveSqlQueue(queue) {
+      try {
+        localStorage.setItem(SQL_QUEUE_KEY, JSON.stringify(queue.slice(-500)));
+      } catch (_) {}
+    }
+
+    function enqueueSqlOperation(op) {
+      const queue = loadSqlQueue();
+      queue.push({ ...op, queuedAt: Date.now() });
+      saveSqlQueue(queue);
+    }
+
+    async function executeSqlOperation(op) {
+      if (op.type === 'entry') {
+        return fetchSqlApi('/api/patio', {
+          method: 'POST',
+          body: JSON.stringify(op.payload)
+        });
+      }
+      if (op.type === 'exit') {
+        return fetchSqlApi(`/api/patio/${encodeURIComponent(op.id)}/exit`, {
+          method: 'PATCH',
+          body: JSON.stringify(op.payload)
+        });
+      }
+      if (op.type === 'delete') {
+        return fetchSqlApi(`/api/patio/${encodeURIComponent(op.id)}`, {
+          method: 'DELETE'
+        });
+      }
+      return { ok: true };
+    }
+
+    async function flushSqlQueue() {
+      if (isFlushingQueue) return;
+      const queue = loadSqlQueue();
+      if (queue.length === 0) return;
+
+      isFlushingQueue = true;
+      const remaining = [];
+      try {
+        for (const op of queue) {
+          const res = await executeSqlOperation(op);
+          if (!res.ok) {
+            remaining.push(op);
+          }
+        }
+        saveSqlQueue(remaining);
+      } finally {
+        isFlushingQueue = false;
+      }
+    }
+
     function syncEntryToSqlServerBackground(vehicle) {
-      fetchSqlApi('/api/patio', {
-        method: 'POST',
-        body: JSON.stringify({
+      const op = {
+        type: 'entry',
+        payload: {
           id: vehicle.id,
           plate: vehicle.plate,
           type: vehicle.type,
@@ -370,41 +461,46 @@
           model: vehicle.model,
           entryTime: vehicle.entryTime,
           exitTime: null
-        })
-      }).then((res) => {
+        }
+      };
+      executeSqlOperation(op).then((res) => {
         if (!res.ok) {
-          console.warn('Entrada salva no Supabase, mas não sincronizou com o SQL Server local.');
+          enqueueSqlOperation(op);
+          console.warn('Entrada salva no Supabase e enfileirada para o SQL Server local.');
         }
       });
     }
 
     function syncExitToSqlServerBackground(vehicle, exitTimeStr) {
-      fetchSqlApi(`/api/patio/${encodeURIComponent(vehicle.id)}/exit`, {
-        method: 'PATCH',
-        body: JSON.stringify({
+      const op = {
+        type: 'exit',
+        id: vehicle.id,
+        payload: {
           plate: vehicle.plate,
           exitTime: exitTimeStr
-        })
-      }).then((res) => {
+        }
+      };
+      executeSqlOperation(op).then((res) => {
         if (!res.ok) {
-          console.warn('Saída atualizada no Supabase, mas não sincronizou com o SQL Server local.');
+          enqueueSqlOperation(op);
+          console.warn('Saída salva no Supabase e enfileirada para o SQL Server local.');
         }
       });
     }
 
     function syncDeleteToSqlServerBackground(id) {
-      fetchSqlApi(`/api/patio/${encodeURIComponent(id)}`, {
-        method: 'DELETE'
-      }).then((res) => {
+      const op = { type: 'delete', id };
+      executeSqlOperation(op).then((res) => {
         if (!res.ok) {
-          console.warn('Exclusão feita no Supabase, mas não sincronizou com o SQL Server local.');
+          enqueueSqlOperation(op);
+          console.warn('Exclusão feita no Supabase e enfileirada para o SQL Server local.');
         }
       });
     }
 
-    function rebuildKnownPlates(allVehicles) {
+    function rebuildKnownPlates(items) {
       knownPlates = new Map();
-      allVehicles.forEach(v => {
+      items.forEach(v => {
         if (v.plate && !knownPlates.has(v.plate)) knownPlates.set(v.plate, v);
       });
       refreshPlateDatalist();
@@ -443,14 +539,13 @@
       const authTimestamp = localStorage.getItem('teruya_auth_time');
       const isAuth = localStorage.getItem('teruya_authenticated');
 
-      if (isAuth === 'true' && authTimestamp && (Date.now() - parseInt(authTimestamp)) < 43200000) {
+      if (isAuth === 'true' && authTimestamp && (Date.now() - parseInt(authTimestamp, 10)) < 43200000) {
         document.getElementById('loginOverlay').classList.add('hidden');
         return true;
-      } else {
-        document.getElementById('loginOverlay').classList.remove('hidden');
-        document.getElementById('pinInput').focus();
-        return false;
       }
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('pinInput').focus();
+      return false;
     }
 
     function handleLogin(e) {
@@ -488,8 +583,7 @@
       checkAuth();
       setCurrentTime();
       updateClock();
-      const today = getLocalISOString().slice(0, 10);
-      document.getElementById('filterDate').value = today;
+      document.getElementById('filterDate').value = getLocalISOString().slice(0, 10);
 
       setInterval(() => {
         if (!document.hidden) updateClock();
@@ -499,38 +593,25 @@
         if (!document.hidden) renderActiveDurations();
       }, 30000);
 
+      setInterval(() => {
+        if (!document.hidden) flushSqlQueue();
+      }, 60000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) flushSqlQueue();
+      });
+
       await fetchAllData();
+      flushSqlQueue();
 
       _supabase
         .channel('schema-db-changes')
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'veiculos' },
-          () => {
-            scheduleRealtimeRefresh();
-          }
+          () => scheduleRealtimeRefresh()
         )
         .subscribe();
-    }
-
-    function getLocalISOString(dateObj = new Date()) {
-      const year = dateObj.getFullYear();
-      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(dateObj.getDate()).padStart(2, '0');
-      const hours = String(dateObj.getHours()).padStart(2, '0');
-      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-      return `${year}-${month}-${day}T${hours}:${minutes}`;
-    }
-
-    function parseLocalDate(dateStr) {
-      if (!dateStr) return new Date();
-      const [datePart, timePart] = dateStr.split('T');
-      if (datePart && timePart) {
-        const [year, month, day] = datePart.split('-').map(Number);
-        const [hours, minutes] = timePart.split(':').map(Number);
-        return new Date(year, month - 1, day, hours, minutes);
-      }
-      return new Date(dateStr);
     }
 
     async function fetchAllData() {
@@ -540,7 +621,8 @@
         const { data, error } = await _supabase
           .from('veiculos')
           .select('*')
-          .order('entrada', { ascending: false });
+          .order('id', { ascending: false })
+          .limit(5000);
 
         if (error) {
           console.error('Erro ao buscar veículos no Supabase:', error);
@@ -559,6 +641,7 @@
             duration: item.saida ? calculateDurationFormatted(item.entrada, item.saida) : null
           }));
 
+          allRecords = mapped;
           vehicles = mapped.filter(v => !v.exitTime);
           history = mapped.filter(v => v.exitTime);
 
@@ -573,8 +656,7 @@
     }
 
     function updateClock() {
-      const now = new Date();
-      document.getElementById('clock').innerText = now.toLocaleTimeString('pt-BR');
+      document.getElementById('clock').innerText = new Date().toLocaleTimeString('pt-BR');
     }
 
     function setCurrentTime() {
@@ -590,7 +672,6 @@
 
       try {
         const processedImageBase64 = await preprocessImage(file);
-
         const worker = await Tesseract.createWorker('eng');
         await worker.setParameters({
           tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -675,7 +756,7 @@
 
     document.getElementById('entryForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      
+
       const plate = document.getElementById('plateInput').value.trim().toUpperCase();
       const brand = document.getElementById('brandInput').value.trim();
       const model = document.getElementById('modelInput').value.trim();
@@ -725,6 +806,7 @@
 
       syncEntryToSqlServerBackground(createdVehicle);
 
+      allRecords = [createdVehicle, ...allRecords];
       vehicles = [createdVehicle, ...vehicles];
       knownPlates.set(plate, createdVehicle);
       refreshPlateDatalist();
@@ -757,23 +839,25 @@
 
       syncExitToSqlServerBackground(vehicle, exitTimeStr);
 
-      vehicles = vehicles.filter(v => v.id !== id);
-      history = [{
+      const updated = {
         ...vehicle,
         exitTime: exitTimeStr,
         duration: calculateDurationFormatted(vehicle.entryTime, exitTimeStr)
-      }, ...history];
+      };
+
+      vehicles = vehicles.filter(v => v.id !== id);
+      history = [updated, ...history];
+      allRecords = allRecords.map(r => (r.id === id ? updated : r));
 
       refreshPlateDatalist();
       render();
     }
 
-    // FUNÇÃO DE EXCLUIR REGISTRO DEFINITIVAMENTE DO BANCO
     async function deleteVehicle(id) {
-      const targetVehicle = vehicles.find(v => v.id === id) || history.find(h => h.id === id);
+      const targetVehicle = allRecords.find(v => v.id === id);
       const plateText = targetVehicle ? `(${targetVehicle.plate})` : '';
 
-      if (!confirm(`Tem certeza de que deseja apagar o registro deste veículo ${plateText}? esta ação é permanente.`)) {
+      if (!confirm(`Tem certeza de que deseja apagar o registro deste veículo ${plateText}? Esta ação é permanente.`)) {
         return;
       }
 
@@ -792,6 +876,7 @@
 
       vehicles = vehicles.filter(v => v.id !== id);
       history = history.filter(h => h.id !== id);
+      allRecords = allRecords.filter(r => r.id !== id);
 
       refreshPlateDatalist();
       render();
@@ -800,6 +885,7 @@
     function calculateDurationFormatted(startStr, endStr) {
       const start = parseLocalDate(startStr);
       const end = endStr ? parseLocalDate(endStr) : new Date();
+      if (!start || !end) return '-';
       const diffMs = end - start;
 
       if (diffMs <= 0) return '0 min';
@@ -815,6 +901,7 @@
     function formatDateDisplay(dateTimeStr) {
       if (!dateTimeStr) return '-';
       const d = parseLocalDate(dateTimeStr);
+      if (!d) return dateTimeStr;
       const day = String(d.getDate()).padStart(2, '0');
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const year = d.getFullYear();
@@ -853,21 +940,50 @@
       });
     }
 
+    function getFilteredHistoryRecords() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const selectedDate = document.getElementById('filterDate').value;
+      const filterMode = document.getElementById('filterMode').value;
+
+      return allRecords.filter(r => {
+        const entryKey = toDateKey(r.entryTime);
+        const exitKey = toDateKey(r.exitTime);
+
+        let matchesDate = true;
+        if (selectedDate) {
+          if (filterMode === 'entry') {
+            matchesDate = entryKey === selectedDate;
+          } else if (filterMode === 'exit') {
+            matchesDate = exitKey === selectedDate;
+          } else {
+            matchesDate = entryKey === selectedDate || exitKey === selectedDate;
+          }
+        }
+
+        const matchesSearch = !search ||
+          r.plate.toLowerCase().includes(search) ||
+          r.model.toLowerCase().includes(search) ||
+          r.brand.toLowerCase().includes(search);
+
+        return matchesDate && matchesSearch;
+      });
+    }
+
     function render() {
       const search = document.getElementById('searchInput').value.toLowerCase().trim();
 
       document.getElementById('statOccupied').innerText = vehicles.length;
-      
+
       const todayDateStr = getLocalISOString().slice(0, 10);
-      const todayExitsCount = history.filter(h => h.exitTime && h.exitTime.startsWith(todayDateStr)).length;
-      document.getElementById('statTotalToday').innerText = vehicles.length + todayExitsCount;
+      const todayEntriesCount = allRecords.filter(r => toDateKey(r.entryTime) === todayDateStr).length;
+      document.getElementById('statTotalToday').innerText = todayEntriesCount;
 
       const activeGrid = document.getElementById('activeGrid');
       const emptyActiveState = document.getElementById('emptyActiveState');
 
-      const filteredActive = vehicles.filter(v => 
-        v.plate.toLowerCase().includes(search) || 
-        v.model.toLowerCase().includes(search) || 
+      const filteredActive = vehicles.filter(v =>
+        v.plate.toLowerCase().includes(search) ||
+        v.model.toLowerCase().includes(search) ||
         v.brand.toLowerCase().includes(search)
       );
 
@@ -879,7 +995,7 @@
         const gridFrag = document.createDocumentFragment();
 
         filteredActive.forEach(v => {
-          const entryDate = parseLocalDate(v.entryTime);
+          const entryDate = parseLocalDate(v.entryTime) || new Date();
           const timeFormatted = String(entryDate.getHours()).padStart(2, '0') + ':' + String(entryDate.getMinutes()).padStart(2, '0');
           const dateFormatted = String(entryDate.getDate()).padStart(2, '0') + '/' + String(entryDate.getMonth() + 1).padStart(2, '0');
           const duration = calculateDurationFormatted(v.entryTime, null);
@@ -896,14 +1012,14 @@
                   <i class="fa-regular fa-clock text-teruya-orange"></i> Há <strong id="duration-${v.id}" class="text-white">${duration}</strong>
                 </span>
               </div>
-              
+
               <div class="text-2xl font-black text-white tracking-wider mb-1 font-mono">${v.plate}</div>
               <div class="text-xs text-gray-400 font-medium">${v.brand} ${v.model}</div>
             </div>
 
             <div class="pt-3 border-t border-teruya-border flex items-center justify-between gap-2 text-xs">
               <span class="text-gray-500">Entrada: <strong class="text-gray-300 font-normal">${dateFormatted} às ${timeFormatted}</strong></span>
-              
+
               <div class="flex gap-1.5">
                 <button onclick="reprintTicket('${v.id}')" title="Imprimir Ticket" class="px-2.5 py-1.5 bg-teruya-dark hover:bg-gray-800 text-gray-300 rounded-lg border border-teruya-border transition-all">
                   <i class="fa-solid fa-print"></i>
@@ -923,17 +1039,9 @@
         activeGrid.replaceChildren(gridFrag);
       }
 
-      const selectedDate = document.getElementById('filterDate').value;
       const historyBody = document.getElementById('historyTableBody');
       const emptyHistoryState = document.getElementById('emptyHistoryState');
-
-      const filteredHistory = history.filter(h => {
-        const matchesDate = h.exitTime && h.exitTime.startsWith(selectedDate);
-        const matchesSearch = h.plate.toLowerCase().includes(search) || 
-                              h.model.toLowerCase().includes(search) || 
-                              h.brand.toLowerCase().includes(search);
-        return matchesDate && matchesSearch;
-      });
+      const filteredHistory = getFilteredHistoryRecords();
 
       if (filteredHistory.length === 0) {
         historyBody.replaceChildren();
@@ -944,7 +1052,8 @@
 
         filteredHistory.forEach(h => {
           const entryDate = formatDateDisplay(h.entryTime);
-          const exitDate = formatDateDisplay(h.exitTime);
+          const exitDate = h.exitTime ? formatDateDisplay(h.exitTime) : '<span class="text-emerald-400 font-medium">No pátio</span>';
+          const durationText = h.exitTime ? (h.duration || calculateDurationFormatted(h.entryTime, h.exitTime)) : 'Em aberto';
 
           const row = document.createElement('tr');
           row.className = "hover:bg-teruya-dark/50 transition-colors";
@@ -954,7 +1063,7 @@
             <td class="px-4 py-3 text-gray-300">${h.brand} ${h.model}</td>
             <td class="px-4 py-3 text-gray-400">${entryDate}</td>
             <td class="px-4 py-3 text-gray-400">${exitDate}</td>
-            <td class="px-4 py-3 font-semibold text-teruya-orange">${h.duration}</td>
+            <td class="px-4 py-3 font-semibold ${h.exitTime ? 'text-teruya-orange' : 'text-emerald-400'}">${durationText}</td>
             <td class="px-4 py-3 text-right">
               <button onclick="deleteVehicle('${h.id}')" title="Apagar do Histórico" class="text-gray-500 hover:text-red-400 transition-colors p-1">
                 <i class="fa-solid fa-trash-can"></i>
@@ -969,11 +1078,11 @@
     }
 
     function exportCSV() {
-      const selectedDate = document.getElementById('filterDate').value;
-      const dataToExport = history.filter(h => h.exitTime && h.exitTime.startsWith(selectedDate));
+      const selectedDate = document.getElementById('filterDate').value || getLocalISOString().slice(0, 10);
+      const dataToExport = getFilteredHistoryRecords();
 
       if (dataToExport.length === 0) {
-        alert('Não há registos de saída para exportar na data selecionada.');
+        alert('Não há registos para exportar na data selecionada.');
         return;
       }
 
@@ -984,8 +1093,8 @@
           row.plate,
           `${row.brand} ${row.model}`,
           formatDateDisplay(row.entryTime),
-          formatDateDisplay(row.exitTime),
-          row.duration
+          row.exitTime ? formatDateDisplay(row.exitTime) : 'Em aberto',
+          row.exitTime ? (row.duration || calculateDurationFormatted(row.entryTime, row.exitTime)) : 'Em aberto'
         ].join(";");
         csvContent += line + "\r\n";
       });
@@ -998,10 +1107,11 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
 
     function openTicketModal(vehicle) {
-      const entryDate = parseLocalDate(vehicle.entryTime);
+      const entryDate = parseLocalDate(vehicle.entryTime) || new Date();
       const dateStr = String(entryDate.getDate()).padStart(2, '0') + '/' + String(entryDate.getMonth() + 1).padStart(2, '0') + '/' + entryDate.getFullYear();
       const timeStr = String(entryDate.getHours()).padStart(2, '0') + ':' + String(entryDate.getMinutes()).padStart(2, '0');
 
